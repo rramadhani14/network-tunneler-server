@@ -210,13 +210,11 @@ public class TunnelerIntegrationTest {
                                         filenameMatcher.find();
                                         String filename = filenameMatcher.group(1).trim().replace("\"", "");
                                         vertx.fileSystem().openBlocking("src/test/resources/res/" + filename, new OpenOptions().setCreate(true).setWrite(true).setTruncateExisting(true)).write(Buffer.buffer(fileBytes));
-//                                        assertEquals(contentString, fileBytes);
                                         logger.info("Counted packets: {}", packetCounter.get());
                                         logger.info("Sent packets: {}", params.getString(2));
                                         logger.info("Collected payload: {}", collectedPayload.toString().length());
                                         logger.info("File payload: {}", Buffer.buffer(fileBytes).length());
                                         assertTrue(collectedPayload.toString().length() > 200000);
-//                                        assertEquals(content.toString(), collectedPayload.toString());
                                         webSocket.write(JsonObject.of("jsonrpc", "2.0", "id", requestId, "result", "HTTP/1.1 200 OK\nContent-Type:text/plain\n\nsuccess!" + testId + "\r\n")
                                             .toBuffer());
                                         payloadCollectors.remove(requestId);
@@ -239,7 +237,6 @@ public class TunnelerIntegrationTest {
                                     .onSuccess(path -> {
                                         webClient.post(3000, "localhost", "/" + path + "/test")
                                             .sendMultipartForm(form)
-//                                            .sendBuffer(Buffer.buffer("test"))
                                             .onFailure(throwable -> {
                                                 logger.error("Failed 3 -> {}", throwable.getMessage(), throwable);
                                                 testingTunnelerServerFailed.incrementAndGet();
@@ -252,20 +249,6 @@ public class TunnelerIntegrationTest {
                                                 assertEquals("success!" + testId, response.body().toString());
                                             });
                                     });
-//                                    .onSuccess(path -> httpClient.request(HttpMethod.POST, 3000, "localhost", "/" + path + "/test")
-//                                        .compose(req -> req.send(Buffer.buffer("test")))
-//                                        .compose(HttpClientResponse::body)
-//                                        .onFailure(throwable -> {
-//                                            logger.error("Failed 3 -> {}", throwable.getMessage(), throwable);
-//                                            testingTunnelerServerFailed.incrementAndGet();
-//                                            latch.countDown();
-//                                        })
-//                                        .onSuccess(it -> {
-//                                            succededRequests.incrementAndGet();
-//                                            latch.countDown();
-//                                            logger.info(it.toString(StandardCharsets.UTF_8));
-//                                            assertEquals("success!" + testId, it.toString());
-//                                        }));
                             }
                         });
                 } catch (Exception e) {
@@ -275,15 +258,7 @@ public class TunnelerIntegrationTest {
                 }
             });
         }
-        vertx.setPeriodic(5000, l -> {
-            logger.info("Total possible requests: {}", clients * requestsPerClient);
-            logger.info("Wait for latch: {}", latch);
-            logger.info("Succeed: {}", succededRequests.get());
-            logger.info("Connection failed: {}", connectionFailed.get());
-            logger.info("Configuration not received: {}", receiveConfigurationFailed.get());
-            logger.info("Testing tunneler failed: {}", testingTunnelerServerFailed.get());
-            logger.info("Other errors: {}", otherErrors.get());
-        });
+
         latch.await();
         // Assert
         logger.info("Total possible requests: {}", clients * requestsPerClient);
@@ -307,61 +282,6 @@ public class TunnelerIntegrationTest {
         testContext.completeNow();
     }
 
-//    class RandomReadStream implements ReadStream<Buffer> {
-//        private int length;
-//        private int currentPosition = 0;
-//        private Vertx vertx;
-//        private Handler<Buffer> handler;
-//        private Handler<Void> endHandler;
-//
-//        private InboundBuffer<Buffer> queue;
-//        RandomReadStream(int length, Vertx vertx) {
-//            this.length = length;
-//            this.queue = new InboundBuffer<>(vertx.getOrCreateContext());
-//        }
-//
-//        @Override
-//        public ReadStream<Buffer> exceptionHandler(@Nullable Handler<Throwable> handler) {
-//            queue.exceptionHandler(handler);
-//            return this;
-//        }
-//
-//        @Override
-//        public ReadStream<Buffer> handler(@Nullable Handler<Buffer> handler) {
-//            queue.handler(buffer -> {
-//                if(buffer.length() > 0) {
-//                    handler.handle(buffer);
-//                } else {
-//                    endHandler()
-//                }
-//            });
-//            return this;
-//        }
-//
-//        @Override
-//        public ReadStream<Buffer> pause() {
-//            queue.pause();
-//            return this;
-//        }
-//
-//        @Override
-//        public ReadStream<Buffer> resume() {
-//            queue.resume();
-//            return this;
-//        }
-//
-//        @Override
-//        public ReadStream<Buffer> fetch(long amount) {
-//            queue.fetch(amount);
-//            return this;
-//        }
-//
-//        @Override
-//        public ReadStream<Buffer> endHandler(@Nullable Handler<Void> endHandler) {
-//            this.endHandler = endHandler;
-//            return this;
-//        }
-//    }
 
     public Buffer generateRandomBytesBuffer(int length) {
         Random random = new Random();
