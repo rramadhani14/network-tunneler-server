@@ -28,7 +28,7 @@ class WebsocketNetworkTransportTest {
     ServerWebSocket mockServerWebSocket = mock(ServerWebSocket.class);
     AsyncCache<String, String> mockAsyncCache = spy(Caffeine.newBuilder().buildAsync());
     String testRequestType = "custom";
-    String testRequest = "test";
+    String testRequest = "binary/test";
     String testSerializedRequest = "serialized request";
     @BeforeEach
     void setUp() {

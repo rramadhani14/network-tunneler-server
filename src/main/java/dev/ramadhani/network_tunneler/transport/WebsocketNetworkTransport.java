@@ -110,9 +110,9 @@ public class WebsocketNetworkTransport<T> implements NetworkTransport<T> {
                                 }
                                 if (payload != null) {
                                     this.channelProcessSubscriberResponse.accept(req, payload);
-                                    requests
-                                            .synchronous()
-                                            .invalidate(id);
+//                                    requests
+//                                            .synchronous()
+//                                            .invalidate(id);
                                 }
                             } catch (Exception e) {
                                 logger.error(e.getMessage());

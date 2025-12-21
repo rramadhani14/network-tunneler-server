@@ -23,4 +23,19 @@ public class JsonRpcHelper {
                 "params", params
         );
     }
+
+    public static JsonObject createTunnelerJsonRpcPayload(String id, String type, byte[] payload, String end, Integer count) {
+        List<Object> params = new ArrayList<>(2);
+        params.add(payload);
+        if(end != null && count != null) {
+            params.add(end);
+            params.add(count.toString());
+        }
+        return JsonObject.of(
+            "jsonrpc", "2.0",
+            "id", id,
+            "method", type,
+            "params", params
+        );
+    }
 }
