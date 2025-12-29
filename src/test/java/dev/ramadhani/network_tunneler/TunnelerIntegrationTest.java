@@ -422,15 +422,6 @@ public class TunnelerIntegrationTest {
                 }
             });
         }
-        vertx.setPeriodic(3000, l -> {
-            logger.info("Total possible requests: {}", clients * requestsPerClient);
-            logger.info("Wait for latch: {}", latch);
-            logger.info("Succeed: {}", succededRequests.get());
-            logger.info("Connection failed: {}", connectionFailed.get());
-            logger.info("Configuration not received: {}", receiveConfigurationFailed.get());
-            logger.info("Testing tunneler failed: {}", testingTunnelerServerFailed.get());
-            logger.info("Other errors: {}", otherErrors.get());
-        });
         latch.await();
         // Assert
         logger.info("Total possible requests: {}", clients * requestsPerClient);
