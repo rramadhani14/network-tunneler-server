@@ -1,5 +1,6 @@
 package dev.ramadhani.network_tunneler;
 
+import dev.ramadhani.network_tunneler.admin.UiController;
 import dev.ramadhani.network_tunneler.dispatcher.WebsocketRequestDispatcher;
 import dev.ramadhani.network_tunneler.subscription_registry.WebsocketSubscriptionRegistry;
 import dev.ramadhani.network_tunneler.tunneler.HttpTunneler;
@@ -34,7 +35,9 @@ public class MainVerticle extends VerticleBase {
                 WebsocketRequestDispatcher<HttpServerRequest> requestDispatcher = new WebsocketRequestDispatcher<>(registry, vertx);
                 DeploymentOptions deploymentOptions = new DeploymentOptions().setConfig(config);
                 AbstractVerticle httpTunneler = new HttpTunneler(vertx.createHttpServer(), requestDispatcher);
+                AbstractVerticle uiController = new UiController(vertx.createHttpServer(), retriever);
                 vertx.deployVerticle(httpTunneler, deploymentOptions);
+                vertx.deployVerticle(uiController, deploymentOptions);
             });
 
     }

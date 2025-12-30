@@ -38,7 +38,6 @@ public class HttpTunneler extends AbstractVerticle {
     @Override
     public void start() {
         port = config().getInteger("server.port", 3000);
-        server = vertx.createHttpServer();
         this.requestDispatcher.registerHandlers(server, this::streamingRequestSerializer, this::dispatcherResponseHandler, this::removalListener);
         server
                 .requestHandler(this::processIncomingHttpRequest)
